@@ -48,6 +48,7 @@ import { insightFromSources, insightValueOf, missingSources, patternSource, sour
 import { FORMATIONS, formationOf, mergeFormation } from './game/formations';
 import { ChallengeResultLayer, CoachBanner, Hud, TrialPanel, TutorialBar, type ArtifactRow, type BookAction, type BookModel, type ChallengeModel, type ChallengeOutcome, type ChallengePhase, type CorruptLineModel, type CurveCompare, type CurveModel, type FactionOption, type FormationRow, type HudModel, type RealmModel, type RetreatReport, type ScriptureRow, type SprintModel } from './game/hud';
 import { TutorialBubble } from './game/tutorialBubble';
+import { TutorialReview } from './game/TutorialReview';
 import { WorldCodex } from './game/WorldCodex';
 import { CommunityPanel } from './game/CommunityPanel';
 import { communityHealthUrl } from './game/communityApi';
@@ -509,6 +510,8 @@ export function App() {
   const [hud, setHud] = useState<HudModel>(hudModel(booted, { phase: 'IDLE', text: '未装载功法 · 心魔 ×1.00', loadable: 0 }, [], { errors: [], corrupt: null, warning: null, save: ['读取存档…'], notices: [], artifacts: [], retreat: null, curve: NO_CURVE, toast: null, tutorial: null, nextStep: '', dao: null, sect: null, domain: null, sects: SECT_OPTIONS, domains: DOMAIN_OPTIONS, pills: PILL_ROWS_EMPTY, formations: [], scriptureSources: '', bestPerQi: null }));
   const [settings, setSettings] = useState(initialSettings.settings);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // 2026-11-29：忘了怎么操作时，从设置抽屉重看六步教程（不改存档/画布）。
+  const [tutorialReviewOpen, setTutorialReviewOpen] = useState(false);
   // 2026-11-27 社区版：同源 API 面板（榜单/帖子/账号）。
   const [communityOpen, setCommunityOpen] = useState(false);
   // 静态 Pages 没有 /api：先探活，探不到就不显示社区按钮，避免线上出现一排报错。
@@ -2306,6 +2309,7 @@ export function App() {
         {modal !== null && <Modal request={modal} onClose={() => setModal(null)} />}
       </div>
       <Hud model={hud} onTakePill={handleTakePill} onLearnScripture={(id) => { learnScriptureRef.current?.(id); }} onLoadScripture={(id) => { loadScriptureRef.current?.(id); }} onTraceFormation={(id) => { traceFormationRef.current?.(id); }} onChooseSect={(id) => { chooseSectRef.current?.(id); }} onChooseDomain={(id) => { chooseDomainRef.current?.(id); }} onUsePill={(id) => { usePillRef.current?.(id); }} onOpenCodex={() => setDrawerOpen(true)} onOptimize={() => { optimizeActionRef.current?.(); }} panelOpen={panelOpen} onTogglePanel={() => setPanelOpen((open) => !open)} onBookAction={(action) => { bookActionRef.current?.(action); }} onChallenge={() => { challengeActionRef.current?.(); }} onArtifactAction={(id) => { artifactActionRef.current?.(id); }} onCloseRetreat={handleCloseRetreat} onChooseDao={handleChooseDao} />
+      {tutorialReviewOpen && <TutorialReview onClose={() => setTutorialReviewOpen(false)} />}
       {communityOpen && runtimeRef.current !== null && (
         <CommunityPanel
           realmIndex={runtimeRef.current.state().realmIndex}
@@ -2455,6 +2459,12 @@ export function App() {
               <p>故障率按 (1-p)^N 叠乘——节点越多，全节点都不出错的概率越低。这就是「护山大阵」要投票的原因。</p>
               <p><b>副本不是越多越好</b>：法定人数 = ⌊副本/2⌋+1。2 副本要求两票都在，比单副本更脆；3 副本才真正容忍 1 份掉线。奇数副本更划算。</p>
             </details>
+            <div className="settings-drawer-item">
+              <button className="settings-tutorial" type="button" onClick={() => setTutorialReviewOpen(true)}>
+                教程回顾
+                <span className="settings-tutorial-hint">忘了怎么操作？重看六步新手引导，不影响进度</span>
+              </button>
+            </div>
             <div className="settings-drawer-item settings-drawer-danger">
               <button className="settings-reset" type="button" onClick={handleResetSave}>
                 重置存档

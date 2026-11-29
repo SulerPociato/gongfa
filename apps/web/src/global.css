@@ -1731,6 +1731,117 @@ body::before {
   color: rgba(255, 255, 255, 0.45);
 }
 
+/* 2026-11-29：教程回顾（设置抽屉入口 + 六步弹层） */
+.settings-tutorial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(53, 224, 200, 0.06);
+  border: 1px solid rgba(53, 224, 200, 0.35);
+  border-radius: var(--radius-btn);
+  color: var(--spirit);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.settings-tutorial:hover {
+  background: rgba(53, 224, 200, 0.12);
+}
+
+.settings-tutorial-hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.tutorial-review-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(4, 8, 8, 0.66);
+  backdrop-filter: blur(2px);
+}
+
+.tutorial-review {
+  width: min(440px, calc(100vw - 24px));
+  padding: 16px 18px;
+  background: #101817;
+  border: 1px solid rgba(53, 224, 200, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+.tutorial-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tutorial-review-title {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--spirit);
+}
+
+.tutorial-review-close {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tutorial-review-text {
+  min-height: 84px;
+  margin: 16px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.tutorial-review-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutorial-review-prev,
+.tutorial-review-next {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.tutorial-review-prev {
+  color: rgba(255, 255, 255, 0.65);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.tutorial-review-prev:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tutorial-review-next {
+  color: #06231f;
+  background: var(--spirit);
+  border: 1px solid var(--spirit);
+}
+
 .settings-drawer-close {
   position: absolute;
   top: 16px;
