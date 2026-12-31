@@ -1,4 +1,4 @@
-# 交接文档（2026-11-27）
+# 交接文档（2026-12-31）
 
 > 给「新开一个对话继续做这个项目」用。读完这份就能接手，不用翻历史。
 
@@ -16,10 +16,10 @@
 ## 二、当前状态（接手时先跑一遍确认）
 
 ```
-HEAD = origin/master，工作区干净
-测试：673 通过（55 文件）
-类型检查：pnpm typecheck 四个工程全绿
-线上产物：Qoder Sites `index-C-GlgDFU.js`（Function backend + 社区已发布；灵根修复待重新发布为本地 `index-BjwFrses.js`）；GitHub Pages 静态版
+环境：Node.js 24，pnpm 9.15.9
+验收：pnpm typecheck、pnpm test、VITE_BASE=/gongfa/ pnpm build
+发布：PR 只做检查和构建。合入 master 后，Pages 工作流通过检查才会部署。
+Qoder 社区版需独立验证，旧构建文件名不作为是否已上线的依据。
 ```
 
 三条命令自检：
@@ -136,7 +136,7 @@ reviews/            09–16：每一轮审查/方案/验收记录（有空就看
 | 项 | 说明 |
 |---|---|
 | 主包 1.1MB（gzip 322KB） | Blockly 占大头。建议赛后把 Blockly 拆成动态 import |
-| 多标签页写冲突 | 同开两个标签，后写覆盖先写，无 `storage` 事件同步 |
+| 多标签页存档 | 自动保存前核对活动槽和内容。检测到外部更新或清档，旧页会显示冲突并停止写入，请刷新旧页或回到最新页面。此检查不提供跨标签页原子锁。 |
 | 无覆盖率 | `@vitest/coverage-v8` 未装 |
 | 目标校准无回归 | `audit:balance` 显示筑基 +13%，说明目标隐含 buff；建议 pin 参考程序断言 ±10% |
 | 故障条只显示第一条 | 多条红字要开面板 |

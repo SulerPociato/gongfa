@@ -1,4 +1,4 @@
-import { SAVE_SCHEMA_VERSION, writeSave, type Clock, type GameState, type Program, type SaveFile, type SaveStorage } from '@gongfa/core';
+import { ACTIVE_KEY, SLOT_KEYS, SAVE_SCHEMA_VERSION, writeSave, type Clock, type GameState, type Program, type SaveFile, type SaveStorage } from '@gongfa/core';
 
 // 自动存档三条腿：积木变更后 debounce 1s、离开页面立即写、平时 30s 兜一次。
 // 30s 是崩溃保险：丢一次崩溃的代价远大于多写几次（浏览器配额按 gongfa: 前缀不到 100KB）。
@@ -62,6 +62,27 @@ export function createSaveController(deps: {
   let state = deps.base;
   let timer = 0;
 
+  // 两次切槽后指针会回到原值，必须同时比较活动槽原文。只写了备用槽
+  // 但指针提交失败时，活动版本仍然有效，当前页面可以重试。
+  const readRevision = () => {
+    const pointer = deps.storage.read(ACTIVE_KEY);
+    const payload = deps.storage.read(SLOT_KEYS[pointer === 'B' ? 1 : 0]);
+    return { pointer, payload };
+  };
+  let baseline = readRevision();
+  let conflict = false;
+  const changedElsewhere = (): boolean => {
+    if (!conflict) {
+      const current = readRevision();
+      conflict = current.pointer !== baseline.pointer || current.payload !== baseline.payload;
+    }
+    return conflict;
+  };
+  const conflictStatus = (): SaveStatus => ({
+    messages: ['其他页面已更新或清除存档。本页已停止自动保存，请在最新页面继续，或刷新本页读取新进度。'],
+    savedAt: null,
+  });
+
   const report = (status: SaveStatus): SaveStatus => {
     // 什么都没变也什么都没坏时不刷 HUD，免得存档提示一闪一闪
     if (deps.onStatus !== undefined && (status.messages.length > 0 || status.savedAt !== null)) deps.onStatus(status);
@@ -73,6 +94,7 @@ export function createSaveController(deps: {
       window.clearTimeout(timer);
       timer = 0;
     }
+    if (changedElsewhere()) return report(conflictStatus());
     const snapshot = deps.getSnapshot();
     const now = deps.clock.now();
     const next: GameState = {
@@ -99,9 +121,11 @@ export function createSaveController(deps: {
       equippedArtifacts: [...snapshot.equippedArtifacts],
     };
     const save: SaveFile = { schemaVersion: SAVE_SCHEMA_VERSION, savedAt: now, state: next };
+    if (changedElsewhere()) return report(conflictStatus());
     const result = writeSave(deps.storage, save, deps.clock);
     // 写失败（超限 / 配额满 / 校验不过）时基线保持不动：下一轮仍然带着上一份好档的字段
     if (!result.ok) return report({ messages: result.errors, savedAt: null });
+    baseline = readRevision();
     state = next;
     return report({ messages: [], savedAt: now });
   };
@@ -124,12 +148,18 @@ export function createSaveController(deps: {
       const onPageHide = (): void => {
         flush();
       };
+      const onStorage = (event: StorageEvent): void => {
+        if (event.key !== null && event.key !== ACTIVE_KEY && !SLOT_KEYS.some((key) => key === event.key)) return;
+        if (!conflict && changedElsewhere()) report(conflictStatus());
+      };
+      window.addEventListener('storage', onStorage);
       document.addEventListener('visibilitychange', onVisibility);
       window.addEventListener('pagehide', onPageHide);
       const interval = window.setInterval(flush, AUTOSAVE_INTERVAL_MS);
       return () => {
         document.removeEventListener('visibilitychange', onVisibility);
         window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('storage', onStorage);
         window.clearInterval(interval);
         if (timer !== 0) window.clearTimeout(timer);
         timer = 0;
