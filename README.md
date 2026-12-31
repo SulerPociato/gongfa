@@ -70,7 +70,9 @@
 ### 本地开发
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile  # Node.js 24，pnpm 9.15.9
+pnpm typecheck
+pnpm test
 pnpm dev          # 启动 Vite 开发服务器，默认 :5173
 pnpm --filter @gongfa/web build    # 构建生产产物到 apps/web/dist/（约 1.1MB，其中 JS 1,019.62 kB / gzip 295.02 kB，主要来自 Blockly）
 pnpm --filter @gongfa/web preview  # 预览构建产物，默认 :4173

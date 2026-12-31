@@ -1,8 +1,8 @@
 # 社区版镜像：构建前端 → 只带 dist + server 运行（服务端零依赖）
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
-RUN corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json tsconfig.base.json ./
 COPY apps ./apps
 COPY packages ./packages
 COPY content ./content
@@ -10,7 +10,7 @@ COPY tools ./tools
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @gongfa/web build
 
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 COPY server ./server
